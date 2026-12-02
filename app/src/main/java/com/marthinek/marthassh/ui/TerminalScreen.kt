@@ -112,7 +112,7 @@ fun TerminalScreen(
 
     val submitCommand: () -> Unit = {
         val command = commandText
-        if (command.isNotEmpty() && isConnected) {
+        if (isConnected) {
             commandText = ""
             sendToShell(command + "\r")
         }
@@ -217,7 +217,7 @@ fun TerminalScreen(
             )
             Button(
                 onClick = submitCommand,
-                enabled = isConnected && commandText.isNotEmpty()
+                enabled = isConnected
             ) {
                 Text("Send")
             }
