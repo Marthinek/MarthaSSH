@@ -1,33 +1,32 @@
 # MarthaSSH
 
-A small, privacy-focused SSH and SFTP client for Android.
+A small, privacy-focused SSH client for Android.
 
-MarthaSSH is intended to provide the essential features needed for personal server administration without the complexity of larger SSH clients.
+## Current development status
 
-## Planned features
+**0.2.0 — first SSH connection milestone**
 
-- SSH terminal
-- Saved server sessions
+- Saved server profiles
 - Password authentication
-- SSH private key authentication
-- Passphrase-protected keys
-- Host key / fingerprint verification
-- SFTP file browser
-- Upload and download files
-- Multiple SSH sessions
-- Secure local credential storage
+- OpenSSH/PEM private-key import with optional passphrase
+- SSHJ-based SSH transport and interactive PTY shell
+- SHA-256 host-key fingerprint confirmation on first contact
+- Changed host keys are rejected until the user explicitly confirms the replacement
+- Local credential encryption using an AES-GCM key held by Android Keystore
+- Basic terminal text output, line input, and common control-key shortcuts
 
-## Development status
+## Current terminal limitation
 
-**Early development — 0.1.0**
+This milestone provides a real remote shell, but it does not yet include a full VT/ANSI terminal emulator. Interactive full-screen programs such as \`vim\`, \`htop\`, and \`mc\`, terminal resize handling, and ANSI color rendering need a dedicated terminal-emulation component and are planned separately.
 
-The project is being developed primarily for personal use. The architecture is intended to remain simple and extensible so the application can potentially be useful to other Android users as well.
+## Security notes
 
-## Security
-
-Never commit passwords, private SSH keys, API credentials, signing keys, or other sensitive information to this repository.
-
-Connection credentials and private keys should be stored locally on the Android device using appropriate Android security mechanisms.
+- Passwords, private keys, and key passphrases are encrypted locally with AES-GCM.
+- The encryption key is generated and retained by Android Keystore.
+- Host keys are not silently trusted. The app displays the SHA-256 fingerprint and requires explicit confirmation.
+- A previously trusted host key changing causes the connection to be rejected until the user reviews and confirms the new fingerprint.
+- Android app backup is disabled so encrypted credentials are not restored without their device-bound Keystore key.
+- Never commit passwords, private SSH keys, API credentials, signing keys, or other sensitive information to this repository.
 
 ## License
 
