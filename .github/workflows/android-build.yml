@@ -28,16 +28,24 @@ jobs:
         with:
           gradle-version: "9.6.0"
 
-      - name: Configure preinstalled Android SDK
+      - name: Locate Android SDK tools
         run: |
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          SDKMANAGER="$(find /usr/local/lib/android/sdk/cmdline-tools -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager was not found in the preinstalled Android SDK."
+            find /usr/local/lib/android/sdk -maxdepth 4 -type d | head -80
+            exit 1
+          fi
+          echo "ANDROID_SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --version
 
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
+          yes | "$ANDROID_SDKMANAGER" --licenses || true
+          "$ANDROID_SDKMANAGER" --install "platforms;android-37" "build-tools;36.0.0"
 
       - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug
