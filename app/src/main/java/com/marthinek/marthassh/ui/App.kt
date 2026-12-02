@@ -15,6 +15,7 @@ fun MarthaSSHApp() {
 
     var screen by remember { mutableStateOf<Screen>(Screen.Servers) }
     var selectedServer by remember { mutableStateOf<ServerProfile?>(null) }
+    var editingServer by remember { mutableStateOf<ServerProfile?>(null) }
     var servers by remember { mutableStateOf(repository.loadServers()) }
 
     MaterialTheme {
@@ -25,6 +26,10 @@ fun MarthaSSHApp() {
                 onConnect = {
                     selectedServer = it
                     screen = Screen.Terminal
+                },
+                onEdit = {
+                    editingServer = it
+                    screen = Screen.EditServer
                 }
             )
 
@@ -37,6 +42,27 @@ fun MarthaSSHApp() {
                     screen = Screen.Servers
                 }
             )
+
+            Screen.EditServer -> {
+                val server = editingServer
+                if (server == null) {
+                    screen = Screen.Servers
+                } else {
+                    EditServerScreen(
+                        server = server,
+                        onBack = {
+                            editingServer = null
+                            screen = Screen.Servers
+                        },
+                        onSave = { profile, credential, authChanged ->
+                            repository.updateServer(profile, credential, authChanged)
+                            servers = repository.loadServers()
+                            editingServer = null
+                            screen = Screen.Servers
+                        }
+                    )
+                }
+            }
 
             Screen.Terminal -> TerminalScreen(
                 server = selectedServer,
@@ -53,5 +79,6 @@ fun MarthaSSHApp() {
 sealed interface Screen {
     data object Servers : Screen
     data object AddServer : Screen
+    data object EditServer : Screen
     data object Terminal : Screen
 }
