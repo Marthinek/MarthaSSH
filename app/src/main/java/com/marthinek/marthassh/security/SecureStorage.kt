@@ -25,6 +25,7 @@ class SecureStorage(context: Context) {
     fun putString(name: String, value: String) = synchronized(lock) {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+        cipher.updateAAD(name.toByteArray(StandardCharsets.UTF_8))
         val encrypted = cipher.doFinal(value.toByteArray(StandardCharsets.UTF_8))
         val iv = cipher.iv
         val payload = ByteBuffer.allocate(iv.size + encrypted.size)
@@ -50,6 +51,7 @@ class SecureStorage(context: Context) {
 
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv))
+        cipher.updateAAD(name.toByteArray(StandardCharsets.UTF_8))
         String(cipher.doFinal(encrypted), StandardCharsets.UTF_8)
     }
 
