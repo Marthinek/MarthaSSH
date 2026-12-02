@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,7 +21,8 @@ import com.marthinek.marthassh.data.ServerProfile
 fun ServerListScreen(
     servers: List<ServerProfile>,
     onAdd: () -> Unit,
-    onConnect: (ServerProfile) -> Unit
+    onConnect: (ServerProfile) -> Unit,
+    onEdit: (ServerProfile) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -48,13 +50,12 @@ fun ServerListScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(servers, key = { it.id }) { server ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onConnect(server) }
-                    ) {
+                    Card(modifier = Modifier.fillMaxWidth()) {
                         Row(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onConnect(server) }
+                                .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Default.Dns, contentDescription = null)
@@ -72,6 +73,9 @@ fun ServerListScreen(
                                     },
                                     style = MaterialTheme.typography.bodySmall
                                 )
+                            }
+                            IconButton(onClick = { onEdit(server) }) {
+                                Icon(Icons.Default.Edit, contentDescription = "Edit server")
                             }
                         }
                     }
