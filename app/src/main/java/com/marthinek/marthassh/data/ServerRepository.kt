@@ -36,25 +36,28 @@ class ServerRepository(context: Context) {
     }
 
     fun saveServer(profile: ServerProfile, credential: ServerCredential) {
-        // Write secrets first: if Keystore encryption fails, do not persist a profile without credentials.
         saveSecret(secretName(profile.id, "password"), credential.password)
         saveSecret(secretName(profile.id, "private_key"), credential.privateKey)
         saveSecret(secretName(profile.id, "private_key_passphrase"), credential.privateKeyPassphrase)
+        writeProfiles(loadServers().filterNot { it.id == profile.id } + profile)
+    }
 
-        val updated = loadServers().filterNot { it.id == profile.id } + profile
-        val array = JSONArray()
-        updated.forEach { server ->
-            array.put(
-                JSONObject()
-                    .put("id", server.id)
-                    .put("name", server.name)
-                    .put("host", server.host)
-                    .put("port", server.port)
-                    .put("username", server.username)
-                    .put("authMethod", server.authMethod.name)
-            )
+    fun updateServer(profile: ServerProfile, credential: ServerCredential?, authChanged: Boolean) {
+        if (authChanged) {
+            removeSecretSet(profile.id)
         }
-        profiles.edit().putString(PROFILES_KEY, array.toString()).apply()
+        if (credential != null) {
+            when (profile.authMethod) {
+                AuthMethod.PASSWORD -> {
+                    saveSecret(secretName(profile.id, "password"), credential.password)
+                }
+                AuthMethod.PRIVATE_KEY -> {
+                    saveSecret(secretName(profile.id, "private_key"), credential.privateKey)
+                    saveSecret(secretName(profile.id, "private_key_passphrase"), credential.privateKeyPassphrase)
+                }
+            }
+        }
+        writeProfiles(loadServers().filterNot { it.id == profile.id } + profile)
     }
 
     fun loadCredential(profileId: String): ServerCredential? {
@@ -70,15 +73,23 @@ class ServerRepository(context: Context) {
         trustedHosts.getString(hostKey(profile.host, profile.port), null)
 
     fun saveTrustedFingerprint(profile: ServerProfile, fingerprint: String) {
-        trustedHosts.edit()
-            .putString(hostKey(profile.host, profile.port), fingerprint)
-            .apply()
+        trustedHosts.edit().putString(hostKey(profile.host, profile.port), fingerprint).apply()
     }
 
     fun removeServer(profile: ServerProfile) {
-        val remaining = loadServers().filterNot { it.id == profile.id }
+        writeProfiles(loadServers().filterNot { it.id == profile.id })
+        removeSecretSet(profile.id)
+    }
+
+    private fun removeSecretSet(profileId: String) {
+        secureStorage.remove(secretName(profileId, "password"))
+        secureStorage.remove(secretName(profileId, "private_key"))
+        secureStorage.remove(secretName(profileId, "private_key_passphrase"))
+    }
+
+    private fun writeProfiles(servers: List<ServerProfile>) {
         val array = JSONArray()
-        remaining.forEach { server ->
+        servers.forEach { server ->
             array.put(
                 JSONObject()
                     .put("id", server.id)
@@ -90,9 +101,6 @@ class ServerRepository(context: Context) {
             )
         }
         profiles.edit().putString(PROFILES_KEY, array.toString()).apply()
-        secureStorage.remove(secretName(profile.id, "password"))
-        secureStorage.remove(secretName(profile.id, "private_key"))
-        secureStorage.remove(secretName(profile.id, "private_key_passphrase"))
     }
 
     private fun saveSecret(name: String, value: String?) {
