@@ -1,11 +1,13 @@
 package com.marthinek.marthassh.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -26,21 +28,21 @@ fun TerminalScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
     ) {
+        // Keep the session title below Android's status bar.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 10.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = server?.name ?: "SSH",
                 color = foreground,
                 style = MaterialTheme.typography.titleMedium
             )
-            TextButton(onClick = onBack) {
-                Text("Disconnect", color = foreground)
-            }
         }
 
         Column(
@@ -68,10 +70,12 @@ fun TerminalScreen(
             )
         }
 
+        // Keyboard shortcuts stay in a horizontally scrollable row.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(6.dp),
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 6.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             listOf("ESC", "TAB", "CTRL", "ALT", "↑", "↓", "←", "→").forEach { key ->
@@ -79,6 +83,18 @@ fun TerminalScreen(
                     onClick = { },
                     label = { Text(key) }
                 )
+            }
+        }
+
+        // Disconnect is deliberately placed at the bottom, away from system status icons.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(onClick = onBack) {
+                Text("Disconnect", color = foreground)
             }
         }
     }
