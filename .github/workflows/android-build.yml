@@ -45,7 +45,11 @@ jobs:
       - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_SDKMANAGER" --licenses || true
-          "$ANDROID_SDKMANAGER" --install "platforms;android-37" "build-tools;36.0.0"
+          "$ANDROID_SDKMANAGER" --install "platforms;android-37.0" "build-tools;36.0.0"
+          # API 37 is published as android-37.0 by SDK Manager; AGP resolves compileSdk 37 via android-37.
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
 
       - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug
