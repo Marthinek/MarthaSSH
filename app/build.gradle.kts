@@ -37,6 +37,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+    implementation("com.hierynomus:sshj:0.41.2")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
